@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MediTrack MVP</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090b;--sf:#18181b;--sf2:#27272a;--sf3:#3f3f46;
+  --bd:#27272a;--bd2:#3f3f46;
+  --tx:#fafafa;--mu:#a1a1aa;--su:#71717a;
+  --tl:#14b8a6;--tl-bg:rgba(20,184,166,.1);--tl-bd:rgba(20,184,166,.25);
+  --rd:#ef4444;--rd-bg:rgba(239,68,68,.1);--rd-bd:rgba(239,68,68,.25);
+  --am:#f59e0b;--am-bg:rgba(245,158,11,.1);--am-bd:rgba(245,158,11,.25);
+  --gn:#22c55e;--gn-bg:rgba(34,197,94,.1);--gn-bd:rgba(34,197,94,.25);
+  --bl:#3b82f6;--bl-bg:rgba(59,130,246,.1);--bl-bd:rgba(59,130,246,.25);
+  --pu:#a78bfa;--pu-bg:rgba(167,139,250,.1);--pu-bd:rgba(167,139,250,.25);
+  --r:8px;--rl:14px;--rxl:20px;
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:inherit}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+
+/* SHELL */
+.shell{display:flex;height:100vh;overflow:hidden}
+.side{width:212px;flex-shrink:0;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden}
+.side-top{padding:14px 12px 10px;border-bottom:1px solid var(--bd)}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-m{width:28px;height:28px;background:var(--tl);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.logo-m svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.logo-t{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.logo-t b{color:var(--tl)}
+.mvp{font-size:9px;background:var(--tl-bg);color:var(--tl);border:1px solid var(--tl-bd);border-radius:4px;padding:1px 5px;font-weight:700;letter-spacing:.05em;margin-left:2px}
+.side-nav{flex:1;padding:6px 8px;overflow-y:auto}
+.nl{font-size:9.5px;font-weight:600;color:var(--su);letter-spacing:.08em;text-transform:uppercase;padding:8px 6px 3px}
+.ni{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--mu);transition:all .12s;margin-bottom:1px}
+.ni:hover{background:var(--sf2);color:var(--tx)}
+.ni.on{background:var(--tl-bg);color:var(--tl);font-weight:500}
+.ni svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.nb{margin-left:auto;background:var(--rd);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px}
+.side-foot{padding:8px;border-top:1px solid var(--bd)}
+.ur{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer;transition:background .12s}
+.ur:hover{background:var(--sf2)}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.un{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uro{font-size:10px;color:var(--su)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:46px;border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 20px;gap:10px;background:rgba(9,9,11,.85);backdrop-filter:blur(10px);flex-shrink:0}
+.ptitle{font-size:14.5px;font-weight:600;flex:1;letter-spacing:-.2px}
+.scroll{flex:1;overflow-y:auto;padding:18px 20px}
+.mw{max-width:880px;margin:0 auto}
+
+/* CARDS */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:15px 17px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sh h2{font-size:13px;font-weight:600;letter-spacing:-.1px}
+.sha{font-size:11.5px;color:var(--tl);cursor:pointer;font-weight:500}
+.sha:hover{text-decoration:underline}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.g2,.g4{grid-template-columns:1fr 1fr}.dg{grid-template-columns:1fr!important}}
+@media(max-width:460px){.g2,.g4{grid-template-columns:1fr}}
+
+/* STATS */
+.stat{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px}
+.sl{font-size:10px;font-weight:500;color:var(--su);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.sl svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sv{font-size:22px;font-weight:700;letter-spacing:-1px;line-height:1}
+.su2{font-size:11px;margin-top:4px}
+.ok{color:var(--gn)}.wn{color:var(--am)}.bd2c{color:var(--rd)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px}
+.bok{background:var(--gn-bg);color:var(--gn)}
+.bwn{background:var(--am-bg);color:var(--am)}
+.bbd{background:var(--rd-bg);color:var(--rd)}
+.bbl{background:var(--bl-bg);color:var(--bl)}
+.btl{background:var(--tl-bg);color:var(--tl)}
+.bpu{background:var(--pu-bg);color:var(--pu)}
+
+/* PATIENTS */
+.pr{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;transition:all .12s;margin-bottom:5px}
+.pr:hover{border-color:var(--bd2);background:var(--sf2)}
+.pr.sel{border-color:var(--tl-bd);background:var(--tl-bg)}
+.pi{flex:1;min-width:0}
+.pn{font-size:12.5px;font-weight:500}
+.pm{font-size:11px;color:var(--mu);margin-top:1px}
+
+/* REPORTS */
+.rc{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:11px 13px;margin-bottom:6px}
+.rh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ri{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ri svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rt{font-size:12.5px;font-weight:500;flex:1}
+.rd{font-size:10px;color:var(--su)}
+.rb{font-size:12px;color:var(--mu);line-height:1.6;border-top:1px solid var(--bd);padding-top:6px;margin-top:2px}
+
+/* NOTES */
+.nc{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:11px 13px;margin-bottom:6px}
+.nh{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.nd{font-size:11px;color:var(--su)}
+.nb2{font-size:12px;color:var(--mu);line-height:1.65}
+
+/* ALERTS */
+.ai2{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:var(--r);border:1px solid;margin-bottom:6px}
+.ai2.crit{border-color:var(--rd-bd);background:var(--rd-bg)}
+.ai2.wrn{border-color:var(--am-bd);background:var(--am-bg)}
+.ai2.inf{border-color:var(--bl-bd);background:var(--bl-bg)}
+.aic{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.aic svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ab{flex:1}
+.at{font-size:12.5px;font-weight:500}
+.as2{font-size:11.5px;color:var(--mu);margin-top:1px}
+.atm{font-size:10.5px;color:var(--su);margin-top:2px}
+
+/* ACTIVITY */
+.acti{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:6px}
+.aco{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.aco svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.acb{flex:1}
+.acn{font-size:12.5px;font-weight:500}
+.acs{font-size:11px;color:var(--mu);margin-top:1px}
+.pb{height:4px;background:var(--sf3);border-radius:3px;margin-top:4px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width .4s}
+.acv{text-align:right;font-size:14px;font-weight:700}
+.acp{font-size:10px;text-align:right;margin-top:1px}
+
+/* CHECKLIST */
+.chi{display:flex;align-items:center;gap:9px;padding:9px 11px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;margin-bottom:5px;transition:border-color .12s}
+.chi:hover{border-color:var(--bd2)}
+.chi.done{opacity:.55}
+.cb{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--bd2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.chi.done .cb{background:var(--gn);border-color:var(--gn)}
+.cb svg{width:9px;height:9px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;display:none}
+.chi.done .cb svg{display:block}
+.ct{flex:1;font-size:12.5px}
+.chi.done .ct{text-decoration:line-through;color:var(--su)}
+
+/* FOCUS TAGS */
+.ftw{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.ft{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px;border:1px solid}
+.f0{background:var(--tl-bg);color:var(--tl);border-color:var(--tl-bd)}
+.f1{background:var(--rd-bg);color:var(--rd);border-color:var(--rd-bd)}
+.f2{background:var(--am-bg);color:var(--am);border-color:var(--am-bd)}
+.f3{background:var(--bl-bg);color:var(--bl);border-color:var(--bl-bd)}
+.f4{background:var(--gn-bg);color:var(--gn);border-color:var(--gn-bd)}
+
+/* MEDS */
+.mdi{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;margin-bottom:5px;transition:all .12s}
+.mdi:hover{border-color:var(--bd2)}
+.mdi.tk{opacity:.6}
+.mdio{width:28px;height:28px;border-radius:7px;background:var(--pu-bg);color:var(--pu);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mdio svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* MESSAGES */
+.mw2{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;display:flex;flex-direction:column;height:420px}
+.mh{padding:9px 13px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px}
+.mhd{width:6px;height:6px;border-radius:50%;background:var(--gn);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.ml2{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px}
+.mb{max-width:72%;padding:7px 11px;border-radius:10px;font-size:12.5px;line-height:1.55}
+.mb.me{background:var(--tl-bg);border:1px solid var(--tl-bd);align-self:flex-end;border-bottom-right-radius:2px}
+.mb.them{background:var(--sf2);border:1px solid var(--bd);align-self:flex-start;border-bottom-left-radius:2px}
+.mt2{font-size:9.5px;color:var(--su);margin-top:2px}
+.mf{display:flex;gap:6px;padding:9px 11px;border-top:1px solid var(--bd)}
+.mi{flex:1;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:7px 10px;font-size:12.5px;color:var(--tx);outline:none;transition:border-color .15s}
+.mi:focus{border-color:var(--tl)}
+.ms{padding:7px 12px;border-radius:var(--r);border:none;background:var(--tl);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer}
+.ms:hover{opacity:.85}
+
+/* APPOINTMENTS */
+.api{display:flex;align-items:center;gap:9px;padding:10px 12px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:6px}
+.adb{width:38px;height:38px;border-radius:8px;background:var(--bl-bg);border:1px solid var(--bl-bd);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.add{font-size:14px;font-weight:700;color:var(--bl);line-height:1}
+.adm{font-size:8px;color:var(--bl);text-transform:uppercase;letter-spacing:.04em}
+
+/* RX */
+.rxc{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:11px 13px;margin-bottom:7px}
+.rxh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rxio{width:26px;height:26px;border-radius:6px;background:var(--pu-bg);color:var(--pu);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rxio svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rxn{font-size:13px;font-weight:600;flex:1}
+.rxg{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}
+.rxd{font-size:11px;color:var(--mu)}
+.rxd span{color:var(--tx);font-weight:500}
+
+/* CHART */
+.chart{display:flex;align-items:flex-end;gap:4px;height:90px;margin:8px 0 3px}
+.bg{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bar{width:100%;border-radius:3px 3px 0 0;min-height:3px;transition:opacity .15s}
+.bar:hover{opacity:.7}
+.blbl{font-size:8px;color:var(--su);margin-top:2px}
+.bval{font-size:9px;color:var(--mu);margin-bottom:1px}
+
+/* AI */
+.aiw{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;display:flex;flex-direction:column;height:420px}
+.aih{padding:9px 13px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px}
+.aid{width:6px;height:6px;border-radius:50%;background:var(--tl);box-shadow:0 0 0 3px rgba(20,184,166,.2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(20,184,166,.2)}50%{box-shadow:0 0 0 6px rgba(20,184,166,.06)}}
+.ail{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px}
+.aib{max-width:86%;padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.6}
+.aib.u{background:var(--tl-bg);border:1px solid var(--tl-bd);align-self:flex-end;border-bottom-right-radius:2px}
+.aib.a{background:var(--sf2);border:1px solid var(--bd);align-self:flex-start;border-bottom-left-radius:2px}
+.acs2{display:flex;gap:5px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid var(--bd)}
+.chip{padding:4px 9px;border-radius:20px;border:1px solid var(--bd);background:transparent;color:var(--mu);font-size:11px;cursor:pointer;transition:all .12s}
+.chip:hover{border-color:var(--tl);color:var(--tl)}
+
+/* SOS */
+.sosb{width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#991b1b);border:3px solid rgba(239,68,68,.3);color:#fff;font-size:22px;font-weight:800;cursor:pointer;margin:0 auto 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .2s;box-shadow:0 0 0 0 rgba(239,68,68,.4)}
+.sosb:hover{transform:scale(1.05);box-shadow:0 0 0 12px rgba(239,68,68,.1)}
+.sosb.go{animation:sosp 1s infinite}
+@keyframes sosp{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}70%{box-shadow:0 0 0 18px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+
+/* GREET / STREAK / DIGEST */
+.greet{background:linear-gradient(135deg,rgba(20,184,166,.09),rgba(6,182,212,.04));border:1px solid rgba(20,184,166,.18);border-radius:var(--rl);padding:14px 16px;margin-bottom:14px}
+.greet h1{font-size:19px;font-weight:700;letter-spacing:-.4px;margin-bottom:3px}
+.greet p{font-size:12px;color:var(--mu)}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--gn);display:inline-block;margin-right:5px;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.streak{background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(245,158,11,.03));border:1px solid rgba(245,158,11,.2);border-radius:var(--rl);padding:12px 15px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.snum{font-size:32px;font-weight:800;color:var(--am);letter-spacing:-2px;line-height:1}
+.slbl{font-size:11px;color:var(--mu);margin-bottom:5px}
+.sdots{display:flex;gap:3px}
+.sd{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600}
+.sd.d{background:var(--am-bg);color:var(--am);border:1px solid var(--am-bd)}
+.sd.t{background:var(--am);color:#000}
+.sd.m{background:var(--sf2);color:var(--su);border:1px solid var(--bd)}
+.dgt{background:linear-gradient(135deg,rgba(20,184,166,.07),rgba(6,182,212,.03));border:1px solid rgba(20,184,166,.15);border-radius:var(--rl);padding:12px 14px;margin-bottom:12px}
+.dgt h3{font-size:12.5px;font-weight:600;margin-bottom:3px}
+.dgt p{font-size:11px;color:var(--mu);margin-bottom:9px}
+.di{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--mu);margin-bottom:4px}
+.dd{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+/* MOOD */
+.mood{display:flex;gap:5px;margin-bottom:10px}
+.moodb{flex:1;padding:8px 3px;border-radius:var(--r);border:1px solid var(--bd);background:var(--sf2);cursor:pointer;text-align:center;transition:all .12s;font-size:17px}
+.moodb .ml3{font-size:9px;color:var(--su);margin-top:2px}
+.moodb:hover{border-color:var(--bd2)}
+.moodb.sel{border-color:var(--tl-bd);background:var(--tl-bg)}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:20px;width:100%;max-width:420px;box-shadow:0 24px 80px rgba(0,0,0,.7);max-height:90vh;overflow-y:auto}
+.mtitle{font-size:14.5px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.xbtn{width:22px;height:22px;border-radius:5px;border:1px solid var(--bd);background:transparent;color:var(--mu);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ff{margin-bottom:10px}
+.fl{display:block;font-size:11px;font-weight:500;color:var(--mu);margin-bottom:4px;letter-spacing:.03em}
+.fi{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:7px 10px;font-size:13px;color:var(--tx);outline:none;transition:border-color .15s}
+.fi:focus{border-color:var(--tl)}
+.fta{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:7px 10px;font-size:13px;color:var(--tx);outline:none;resize:vertical;min-height:68px;transition:border-color .15s}
+.fta:focus{border-color:var(--tl)}
+.fsel{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:7px 10px;font-size:13px;color:var(--tx);outline:none;cursor:pointer}
+.btnrow{display:flex;gap:7px;margin-top:14px}
+.btnc{flex:1;padding:8px;border-radius:var(--r);border:1px solid var(--bd);background:transparent;color:var(--mu);font-size:13px;cursor:pointer}
+.btnc:hover{background:var(--sf2)}
+.btns{flex:1;padding:8px;border-radius:var(--r);border:none;background:var(--tl);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.btns:hover{opacity:.85}
+.ghost{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:7px;border-radius:var(--r);border:1px dashed var(--bd2);background:transparent;color:var(--mu);font-size:12px;cursor:pointer;margin-top:7px;transition:all .15s}
+.ghost:hover{border-color:var(--tl);color:var(--tl)}
+.ghost svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.empty{text-align:center;padding:28px;color:var(--su);font-size:12px}
+.div{height:1px;background:var(--bd);margin:12px 0}
+.dg{display:grid;grid-template-columns:230px 1fr;gap:10px}
+
+/* AUTH */
+.authp{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:16px;position:relative;overflow:hidden}
+.authg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0,rgba(20,184,166,.13),transparent)}
+.authc{position:relative;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:28px 24px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.authl{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.authlm{width:32px;height:32px;background:var(--tl);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.authlm svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.authlt{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.authlt b{color:var(--tl)}
+.authh{font-size:20px;font-weight:700;letter-spacing:-.4px;margin-bottom:4px}
+.auths{font-size:12px;color:var(--mu);margin-bottom:16px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.ro{border:1.5px solid var(--bd);border-radius:var(--r);padding:11px 9px;cursor:pointer;transition:all .15s;background:var(--sf2);text-align:center}
+.ro:hover{border-color:var(--bd2)}
+.ro.sel{border-color:var(--tl-bd);background:var(--tl-bg)}
+.ro svg{width:20px;height:20px;fill:none;stroke:var(--mu);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px;display:block;margin-inline:auto}
+.ro.sel svg{stroke:var(--tl)}
+.rot{font-size:11.5px;font-weight:500;color:var(--mu)}
+.ro.sel .rot{color:var(--tl)}
+.af{margin-bottom:10px}
+.af label{display:block;font-size:11px;font-weight:500;color:var(--mu);margin-bottom:3px;letter-spacing:.03em}
+.af input{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:8px 10px;font-size:13px;color:var(--tx);outline:none;transition:border-color .15s}
+.af input:focus{border-color:var(--tl)}
+.abtn{width:100%;padding:10px;border-radius:var(--r);border:none;background:var(--tl);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:4px}
+.abtn:hover{opacity:.85}
+.aerr{font-size:11.5px;color:var(--rd);margin-bottom:9px;padding:6px 10px;background:var(--rd-bg);border-radius:6px;border:1px solid var(--rd-bd)}
+.dbox{margin-top:12px;border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.dh{padding:6px 11px;background:var(--sf2);font-size:9.5px;font-weight:600;color:var(--su);text-transform:uppercase;letter-spacing:.06em}
+.dr{display:flex;align-items:center;justify-content:space-between;padding:6px 11px;border-top:1px solid var(--bd);font-size:11px}
+.dr span{color:var(--mu)}
+.df{color:var(--tl);cursor:pointer;font-weight:600;font-size:11px}
+.df:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useRef,useEffect}=React;
+
+/* DATA */
+const USERS=[
+  {id:1,name:"Dr. Kavya Sharma",role:"doctor",email:"dr@meditrack.app",pass:"doc123",spec:"Cardiologist",av:"KS",col:"#14b8a6"},
+  {id:2,name:"Aryan Kulkarni",role:"patient",email:"aryan@meditrack.app",pass:"pat123",age:42,cond:"Hypertension",av:"AK",col:"#3b82f6",emg:"Priya Kulkarni · +91 98765 43210"},
+  {id:3,name:"Priya Mehta",role:"patient",email:"priya@meditrack.app",pass:"priya123",age:29,cond:"Diabetes T2",av:"PM",col:"#a78bfa",emg:"Raj Mehta · +91 87654 32109"},
+  {id:4,name:"Suresh Rao",role:"patient",email:"suresh@meditrack.app",pass:"suresh123",age:58,cond:"Post-cardiac",av:"SR",col:"#ef4444",emg:"Meena Rao · +91 76543 21098"},
+];
+const D0={
+  vitals:{
+    2:[{d:"Jun 15",bp:"148/92",hr:78,sugar:112,w:82,spo2:97},{d:"Jun 10",bp:"145/90",hr:76,sugar:108,w:81.5,spo2:98},{d:"May 28",bp:"152/96",hr:82,sugar:120,w:82.3,spo2:96},{d:"May 20",bp:"160/100",hr:88,sugar:130,w:83,spo2:95},{d:"May 10",bp:"165/104",hr:91,sugar:138,w:83.5,spo2:94}],
+    3:[{d:"Jun 15",bp:"118/76",hr:72,sugar:148,w:64,spo2:99},{d:"Jun 8",bp:"116/74",hr:70,sugar:155,w:64.2,spo2:99}],
+    4:[{d:"Jun 15",bp:"170/105",hr:92,sugar:108,w:78,spo2:94},{d:"Jun 12",bp:"165/102",hr:89,sugar:105,w:78.1,spo2:95}],
+  },
+  reports:{
+    2:[{id:1,title:"Blood Panel CBC",date:"26 May 2026",st:"ok",body:"Haemoglobin 13.2 g/dL. WBC slightly elevated at 11,200. Platelets normal. Follow-up in 3 weeks."},{id:2,title:"ECG Resting",date:"15 May 2026",st:"ok",body:"Normal sinus rhythm. No ST changes. PR interval 0.18 s."},{id:3,title:"Lipid Profile",date:"3 May 2026",st:"warn",body:"LDL 148 mg/dL (high). HDL 42 mg/dL. Triglycerides 190 mg/dL. Dietary changes discussed."}],
+    3:[{id:4,title:"HbA1c",date:"28 May 2026",st:"warn",body:"HbA1c 7.8%. Above target of 7.0%. Metformin increased to 1000 mg twice daily."}],
+    4:[{id:5,title:"Echocardiogram",date:"1 Jun 2026",st:"bad",body:"EF 42% (reduced). Mild mitral regurgitation. Immediate cardiology review scheduled."}],
+  },
+  notes:{
+    2:[{id:1,date:"15 Jun 2026",type:"follow-up",body:"Patient reports work stress affecting sleep. Advised 15 min daily meditation. BP not at target – consider Amlodipine 10 mg if no improvement."},{id:2,date:"10 May 2026",type:"consultation",body:"Initiated low-sodium diet. Referred to dietitian. Good medication compliance."}],
+    3:[{id:3,date:"2 Jun 2026",type:"follow-up",body:"Sugar control improving. Reinforced meal timing and portion control."}],
+    4:[{id:4,date:"15 Jun 2026",type:"urgent",body:"URGENT: BP 170/105. Cardiology referral made. ECG ordered. Patient advised complete rest."}],
+  },
+  focus:{
+    2:["BP management","Low-sodium diet","Amlodipine 5 mg daily","30 min walk/day","Sleep 7–8 hrs"],
+    3:["Blood sugar monitoring","Metformin 1000 mg twice daily","Low-carb diet","45 min exercise/day"],
+    4:["BP below 130/80","Cardiac rest protocol","Carvedilol 6.25 mg twice daily","No strenuous activity"],
+  },
+  meds:{
+    2:[{id:1,name:"Amlodipine",dose:"5 mg",freq:"Morning",taken:true,note:"After breakfast"},{id:2,name:"Telmisartan",dose:"40 mg",freq:"Evening",taken:false,note:"Before dinner"},{id:3,name:"Aspirin",dose:"75 mg",freq:"Morning",taken:true,note:"With food"}],
+    3:[{id:4,name:"Metformin",dose:"1000 mg",freq:"Morning",taken:false,note:"During meal"},{id:5,name:"Metformin",dose:"1000 mg",freq:"Evening",taken:false,note:"During meal"}],
+    4:[{id:6,name:"Carvedilol",dose:"6.25 mg",freq:"Morning",taken:true,note:"With food"},{id:7,name:"Carvedilol",dose:"6.25 mg",freq:"Evening",taken:false,note:"With food"},{id:8,name:"Furosemide",dose:"40 mg",freq:"Morning",taken:true,note:"Early morning"}],
+  },
+  activity:{
+    2:[{id:1,type:"walk",name:"Walking",val:4210,target:7000,unit:"steps"},{id:2,type:"sleep",name:"Sleep",val:6.5,target:8,unit:"hrs"},{id:3,type:"diet",name:"Diet compliance",val:75,target:100,unit:"%"}],
+    3:[{id:4,type:"walk",name:"Walking",val:6800,target:8000,unit:"steps"},{id:5,type:"sleep",name:"Sleep",val:7.5,target:8,unit:"hrs"}],
+    4:[{id:6,type:"walk",name:"Walking",val:1200,target:2000,unit:"steps"},{id:7,type:"sleep",name:"Sleep",val:8,target:8,unit:"hrs"}],
+  },
+  alerts:[
+    {id:1,pid:4,type:"crit",title:"Suresh Rao — BP 170/105",sub:"Recorded today · Critical range",time:"2 h ago"},
+    {id:2,pid:3,type:"wrn",title:"Priya Mehta — missed medication",sub:"Metformin not logged for 2 days",time:"6 h ago"},
+    {id:3,pid:2,type:"inf",title:"Aryan Kulkarni — report due",sub:"Blood panel recheck overdue by 3 days",time:"Today"},
+  ],
+  msgs:{
+    2:[{id:1,from:"doctor",text:"Good morning Aryan! How are you feeling today? Please log your BP reading.",time:"8:02 AM"},{id:2,from:"patient",text:"Good morning doctor! BP was 148/92. A bit high?",time:"8:45 AM"},{id:3,from:"doctor",text:"Yes, slightly elevated. Avoid salty food today and take your Amlodipine after breakfast.",time:"9:10 AM"}],
+    3:[{id:1,from:"doctor",text:"Priya, please do not skip Metformin. Consistency is key for HbA1c control.",time:"Yesterday"}],
+    4:[{id:1,from:"doctor",text:"Suresh, your BP is very high. Please rest immediately. Referred you to cardiology.",time:"Today"}],
+  },
+  appts:{
+    2:[{id:1,date:"20",month:"Jun",title:"Follow-up consultation",doc:"Dr. Sharma",time:"10:30 AM",type:"follow-up"}],
+    3:[{id:2,date:"25",month:"Jun",title:"Diabetes review",doc:"Dr. Sharma",time:"11:00 AM",type:"routine"}],
+    4:[{id:3,date:"17",month:"Jun",title:"Cardiology emergency review",doc:"Dr. Patel",time:"9:00 AM",type:"urgent"}],
+  },
+  rx:{
+    2:[{id:1,drug:"Amlodipine",dose:"5 mg",freq:"Once daily",dur:"3 months",inst:"After breakfast",date:"1 May 2026"},{id:2,drug:"Telmisartan",dose:"40 mg",freq:"Once daily",dur:"3 months",inst:"Before dinner",date:"1 May 2026"}],
+    3:[{id:3,drug:"Metformin HCl",dose:"1000 mg",freq:"Twice daily",dur:"6 months",inst:"During meals",date:"15 Apr 2026"}],
+    4:[{id:4,drug:"Carvedilol",dose:"6.25 mg",freq:"Twice daily",dur:"Ongoing",inst:"With food",date:"5 Jun 2026"}],
+  },
+  symptoms:{2:[{id:1,date:"Jun 15",mood:"😐",notes:"Mild headache. Feeling stressed.",energy:3}],3:[],4:[{id:2,date:"Jun 15",mood:"😔",notes:"Chest heavy. Short of breath.",energy:2}]},
+  streaks:{2:{cur:5},3:{cur:12},4:{cur:2}},
+};
+
+/* UTILS */
+const bpS=bp=>parseInt((bp||"120/80").split("/")[0]);
+const fc=i=>["f0","f1","f2","f3","f4"][i%5];
+const bc=p=>p>=80?"#22c55e":p>=50?"#f59e0b":"#ef4444";
+const gw=()=>{const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"};
+const tStr=()=>new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+const tShort=()=>new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short"});
+const stBadge=s=>{
+  if(s==="bad")return <span className="badge bbd">Critical</span>;
+  if(s==="warn")return <span className="badge bwn">Review</span>;
+  return <span className="badge bok">Normal</span>;
+};
+
+/* ICON */
+const I=({n,s=14})=>{
+  const icons={
+    heart:<><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></>,
+    act:<><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></>,
+    drop:<><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></>,
+    scale:<><line x1="12" y1="20" x2="12" y2="4"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="2" y1="14" x2="22" y2="14"/></>,
+    file:<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></>,
+    plus:<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+    bell:<><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></>,
+    out:<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></>,
+    users:<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>,
+    chart:<><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></>,
+    target:<><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></>,
+    tri:<><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></>,
+    chk:<><polyline points="20 6 9 17 4 12"/></>,
+    run:<><circle cx="12" cy="5" r="1"/><path d="M10 9l-1 5m4-4.5c-1.1.4-1.3 1.5-3 1.5s-1.9-1.1-3-1.5M8 14l-2 7m6-7.5l1 6.5"/></>,
+    moon:<><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></>,
+    pill:<><path d="M10.5 20H4a2 2 0 0 1-2-2v-2.5m12-5.5V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-6.5M2 2l20 20"/></>,
+    dash:<><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></>,
+    msg:<><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></>,
+    cal:<><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>,
+    rx:<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M9 13h6m-3-3v6"/><polyline points="14 2 14 8 20 8"/></>,
+    brain:<><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-1.96-3 2.5 2.5 0 0 1-1.32-4.24 3 3 0 0 1 .34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.1-2.48z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 1.96-3 2.5 2.5 0 0 0 1.32-4.24 3 3 0 0 0-.34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.1-2.48z"/></>,
+    smile:<><circle cx="12" cy="12" r="10"/><path d="M8 13s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></>,
+    send:<><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></>,
+    sos:<><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></>,
+    up:<><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></>,
+    dn:<><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></>,
+  };
+  return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{icons[n]}</svg>;
+};
+
+/* MODAL */
+function Modal({title,onClose,children}){return(<div className="ov" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}><div className="mtitle">{title}<button className="xbtn" onClick={onClose}>✕</button></div>{children}</div></div>);}
+
+/* CHART */
+function BPChart({vitals}){
+  if(!vitals||!vitals.length)return null;
+  const rev=[...vitals].reverse();
+  const mx=Math.max(...rev.map(v=>bpS(v.bp)));
+  return(<div><div className="chart">{rev.map((v,i)=>{const s=bpS(v.bp),p=Math.round(s/mx*100),c=s>140?"#ef4444":s>130?"#f59e0b":"#14b8a6";return(<div key={i} className="bg"><div className="bval">{s}</div><div className="bar" style={{height:`${Math.round(p*0.6)}px`,background:c,opacity:.85}} title={`${v.d}: ${v.bp}`}/><div className="blbl">{v.d}</div></div>);})}</div><div style={{display:"flex",gap:10,marginTop:2}}>{[["#14b8a6","Normal"],["#f59e0b","Borderline"],["#ef4444","High"]].map(([c,l])=><div key={l} style={{display:"flex",alignItems:"center",gap:4}}><div style={{width:6,height:6,borderRadius:"50%",background:c}}/><span style={{fontSize:9,color:"var(--su)"}}>{l}</span></div>)}</div></div>);
+}
+
+/* MESSAGES */
+function MsgPanel({data,setData,meRole,pid,other}){
+  const [inp,setInp]=useState("");const ref=useRef(null);const msgs=data.msgs[pid]||[];
+  useEffect(()=>{if(ref.current)ref.current.scrollTop=ref.current.scrollHeight;},[msgs]);
+  const send=()=>{if(!inp.trim())return;const m={id:Date.now(),from:meRole,text:inp.trim(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};setData(d=>({...d,msgs:{...d.msgs,[pid]:[...(d.msgs[pid]||[]),m]}}));setInp("");};
+  return(<div className="mw2"><div className="mh">{other&&<div className="av" style={{background:other.col+"22",color:other.col,width:24,height:24,fontSize:9}}>{other.av}</div>}<div style={{flex:1}}><div style={{fontSize:12.5,fontWeight:500}}>{other?.name||"Conversation"}</div><div style={{fontSize:10,color:"var(--su)"}}>Secure message</div></div><div className="mhd"/></div><div className="ml2" ref={ref}>{msgs.map(m=><div key={m.id} style={{display:"flex",flexDirection:"column",alignItems:m.from===meRole?"flex-end":"flex-start"}}><div className={"mb "+(m.from===meRole?"me":"them")}>{m.text}</div><div className="mt2">{m.time}</div></div>)}{!msgs.length&&<div className="empty">No messages yet.</div>}</div><div className="mf"><input className="mi" value={inp} onChange={e=>setInp(e.target.value)} placeholder="Type a message…" onKeyDown={e=>e.key==="Enter"&&send()}/><button className="ms" onClick={send}><I n="send" s={12}/></button></div></div>);
+}
+
+/* FOCUS TAB */
+function FocusTab({data,setData,pid}){
+  const [nf,setNf]=useState("");const pts=data.focus[pid]||[];
+  const add=()=>{if(!nf.trim())return;setData(d=>({...d,focus:{...d.focus,[pid]:[...pts,nf.trim()]}}));setNf("");};
+  const rm=i=>setData(d=>({...d,focus:{...d.focus,[pid]:pts.filter((_,x)=>x!==i)}}));
+  return(<div className="card"><div className="sh"><h2>Focus points</h2></div><div className="ftw">{pts.map((f,i)=><span key={i} className={"ft "+fc(i)} style={{cursor:"pointer"}} onClick={()=>rm(i)} title="Remove">{f} ✕</span>)}{!pts.length&&<span style={{fontSize:12,color:"var(--su)"}}>No focus points yet.</span>}</div><div style={{display:"flex",gap:6}}><input className="fi" value={nf} onChange={e=>setNf(e.target.value)} placeholder="Add focus point…" onKeyDown={e=>e.key==="Enter"&&add()} style={{flex:1}}/><button className="btns" style={{width:"auto",padding:"7px 12px",borderRadius:7}} onClick={add}>Add</button></div><p style={{fontSize:10,color:"var(--su)",marginTop:4}}>Click a tag to remove · Enter to add</p></div>);
+}
+
+/* ── DOCTOR DASHBOARD ── */
+function DocDash({data,setPage,setSP}){
+  const pts=USERS.filter(u=>u.role==="patient");
+  return(<div className="mw">
+    <div className="greet"><h1>{gw()}, Dr. {USERS[0].name.split(" ")[1]} 👋</h1><p><span className="ldot"/>{pts.length} patients · {data.alerts.filter(a=>a.type==="crit").length} critical alert · {tStr()}</p></div>
+    <div className="dgt"><h3>Today's digest ☀️</h3><p>Morning summary</p>
+      {[{c:"#ef4444",t:`${data.alerts.filter(a=>a.type==="crit").length} patient(s) in critical range`},{c:"#f59e0b",t:`${data.alerts.filter(a=>a.type==="wrn").length} patient(s) with warnings`},{c:"#3b82f6",t:`${Object.values(data.reports).flat().filter(r=>r.st!=="ok").length} reports flagged for review`},{c:"#14b8a6",t:"3 follow-up appointments this week"}].map((x,i)=><div key={i} className="di"><div className="dd" style={{background:x.c}}/><span>{x.t}</span></div>)}
+    </div>
+    <div className="g4" style={{marginBottom:12}}>
+      {[{l:"Patients",v:pts.length,s:"enrolled",sc:"ok",i:"users"},{l:"Critical",v:data.alerts.filter(a=>a.type==="crit").length,s:"urgent",sc:"bd2c",i:"tri",vc:"var(--rd)"},{l:"Reports",v:Object.values(data.reports).flat().length,s:"this month",sc:"ok",i:"file"},{l:"Warnings",v:data.alerts.filter(a=>a.type==="wrn").length,s:"follow-up",sc:"wn",i:"bell",vc:"var(--am)"}].map((m,i)=>(
+        <div key={i} className="stat"><div className="sl"><I n={m.i} s={11}/>{m.l}</div><div className="sv" style={{color:m.vc||"var(--tx)"}}>{m.v}</div><div className={"su2 "+m.sc}>{m.s}</div></div>
+      ))}
+    </div>
+    <div className="g2">
+      <div>
+        <div className="sh"><h2>My patients</h2><span className="sha" onClick={()=>setPage("patients")}>View all →</span></div>
+        {pts.map(p=>{const crit=data.alerts.some(a=>a.pid===p.id&&a.type==="crit"),wrn=data.alerts.some(a=>a.pid===p.id&&a.type==="wrn");return(<div key={p.id} className="pr" onClick={()=>{setSP(p.id);setPage("patients");}}><div className="av" style={{background:p.col+"22",color:p.col,width:30,height:30,fontSize:10}}>{p.av}</div><div className="pi"><div className="pn">{p.name}</div><div className="pm">{p.age} y/o · {p.cond}</div></div>{crit?<span className="badge bbd">Critical</span>:wrn?<span className="badge bwn">Review</span>:<span className="badge bok">Stable</span>}</div>);})}
+      </div>
+      <div>
+        <div className="sh"><h2>Alerts</h2><span className="sha" onClick={()=>setPage("alerts")}>View all →</span></div>
+        {data.alerts.map(a=><div key={a.id} className={"ai2 "+a.type}><div className="aic" style={{background:a.type==="crit"?"var(--rd-bg)":a.type==="wrn"?"var(--am-bg)":"var(--bl-bg)",color:a.type==="crit"?"var(--rd)":a.type==="wrn"?"var(--am)":"var(--bl)"}}><I n={a.type==="crit"?"tri":"bell"}/></div><div className="ab"><div className="at">{a.title}</div><div className="as2">{a.sub}</div><div className="atm">{a.time}</div></div></div>)}
+      </div>
+    </div>
+  </div>);
+}
+
+/* ── DOCTOR PATIENTS ── */
+function DocPat({data,setData,sp,setSP}){
+  const pts=USERS.filter(u=>u.role==="patient");
+  const sel=pts.find(p=>p.id===sp)||pts[0];
+  const [tab,setTab]=useState("vitals");
+  const [sV,setSV]=useState(false);const [sR,setSR]=useState(false);const [sN,setSN]=useState(false);
+  const [vf,setVf]=useState({bp:"",hr:"",sugar:"",w:"",spo2:""});
+  const [rf,setRf]=useState({title:"",st:"ok",body:""});
+  const [nf2,setNf2]=useState({body:"",type:"follow-up"});
+  const saveV=()=>{if(!vf.bp)return;setData(d=>({...d,vitals:{...d.vitals,[sel.id]:[{d:tShort(),bp:vf.bp,hr:+vf.hr,sugar:+vf.sugar,w:+vf.w,spo2:+vf.spo2},...(d.vitals[sel.id]||[])]}}));setSV(false);setVf({bp:"",hr:"",sugar:"",w:"",spo2:""});};
+  const saveR=()=>{if(!rf.title)return;setData(d=>({...d,reports:{...d.reports,[sel.id]:[{id:Date.now(),...rf,date:tStr()},...(d.reports[sel.id]||[])]}}));setSR(false);setRf({title:"",st:"ok",body:""});};
+  const saveN=()=>{if(!nf2.body)return;setData(d=>({...d,notes:{...d.notes,[sel.id]:[{id:Date.now(),date:tStr(),...nf2},...(d.notes[sel.id]||[])]}}));setSN(false);setNf2({body:"",type:"follow-up"});};
+  const TABS=["vitals","reports","notes","focus","messages"];
+  return(<div className="mw"><div className="dg">
+    <div className="card" style={{padding:9,alignSelf:"start"}}>
+      <div className="sh" style={{marginBottom:7}}><h2>Patients</h2></div>
+      {pts.map(p=><div key={p.id} className={"pr"+(sel.id===p.id?" sel":"")} style={{padding:"7px 9px",marginBottom:3}} onClick={()=>setSP(p.id)}><div className="av" style={{background:p.col+"22",color:p.col,width:24,height:24,fontSize:9}}>{p.av}</div><div className="pi"><div className="pn" style={{fontSize:12}}>{p.name}</div><div className="pm" style={{fontSize:10}}>{p.age} y/o · {p.cond}</div></div></div>)}
+    </div>
+    <div>
+      <div className="card" style={{marginBottom:9}}>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <div className="av" style={{background:sel.col+"22",color:sel.col,width:38,height:38,fontSize:12}}>{sel.av}</div>
+          <div style={{flex:1}}><div style={{fontSize:14.5,fontWeight:600}}>{sel.name}</div><div style={{fontSize:11,color:"var(--mu)",marginTop:2}}>{sel.age} y/o · {sel.cond}</div></div>
+          {data.alerts.some(a=>a.pid===sel.id&&a.type==="crit")?<span className="badge bbd">Critical</span>:data.alerts.some(a=>a.pid===sel.id)?<span className="badge bwn">Review</span>:<span className="badge bok">Stable</span>}
+        </div>
+      </div>
+      <div style={{display:"flex",gap:4,marginBottom:11,flexWrap:"wrap"}}>
+        {TABS.map(t=><button key={t} onClick={()=>setTab(t)} style={{padding:"5px 11px",borderRadius:6,border:"1px solid",borderColor:tab===t?"var(--tl-bd)":"var(--bd)",background:tab===t?"var(--tl-bg)":"transparent",color:tab===t?"var(--tl)":"var(--mu)",fontSize:12,fontWeight:500,cursor:"pointer",textTransform:"capitalize"}}>{t}</button>)}
+      </div>
+      {tab==="vitals"&&<>
+        {(data.vitals[sel.id]||[])[0]&&<div className="g2" style={{marginBottom:9}}>{[{l:"Blood pressure",i:"heart",v:(data.vitals[sel.id][0].bp),u:"mmHg"},{l:"Heart rate",i:"act",v:(data.vitals[sel.id][0].hr),u:"bpm"},{l:"Blood sugar",i:"drop",v:(data.vitals[sel.id][0].sugar),u:"mg/dL"},{l:"Weight",i:"scale",v:(data.vitals[sel.id][0].w),u:"kg"}].map((m,i)=><div key={i} className="stat"><div className="sl"><I n={m.i} s={10}/>{m.l}</div><div className="sv" style={{fontSize:19}}>{m.v}<span style={{fontSize:11,fontWeight:400,color:"var(--mu)"}}> {m.u}</span></div></div>)}</div>}
+        <div className="card" style={{marginBottom:7}}><div className="sh"><h2>BP trend</h2></div><BPChart vitals={data.vitals[sel.id]}/></div>
+        <button className="ghost" onClick={()=>setSV(true)}><I n="plus"/>Log vitals</button>
+      </>}
+      {tab==="reports"&&<>
+        {(data.reports[sel.id]||[]).map(r=><div key={r.id} className="rc"><div className="rh"><div className="ri" style={{background:"var(--bl-bg)",color:"var(--bl)"}}><I n="file"/></div><div style={{flex:1}}><div className="rt">{r.title}</div><div className="rd">{r.date}</div></div>{stBadge(r.st)}</div><div className="rb">{r.body}</div></div>)}
+        {!(data.reports[sel.id]||[]).length&&<div className="empty">No reports yet.</div>}
+        <button className="ghost" onClick={()=>setSR(true)}><I n="plus"/>Add report</button>
+      </>}
+      {tab==="notes"&&<>
+        {(data.notes[sel.id]||[]).map(n=><div key={n.id} className="nc"><div className="nh"><span style={{fontSize:11,color:"var(--tl)",fontWeight:600}}>Dr. Sharma</span><span className="nd">· {n.date}</span><span className="badge bbl" style={{marginLeft:"auto",fontSize:9.5}}>{n.type}</span></div><div className="nb2">{n.body}</div></div>)}
+        {!(data.notes[sel.id]||[]).length&&<div className="empty">No notes yet.</div>}
+        <button className="ghost" onClick={()=>setSN(true)}><I n="plus"/>Add note</button>
+      </>}
+      {tab==="focus"&&<FocusTab data={data} setData={setData} pid={sel.id}/>}
+      {tab==="messages"&&<MsgPanel data={data} setData={setData} meRole="doctor" pid={sel.id} other={sel}/>}
+    </div>
+  </div>
+  {sV&&<Modal title="Log vitals" onClose={()=>setSV(false)}>{[["bp","Blood pressure (e.g. 148/92)"],["hr","Heart rate (bpm)"],["sugar","Blood sugar (mg/dL)"],["w","Weight (kg)"],["spo2","SpO₂ (%)"]].map(([k,l])=><div className="ff" key={k}><label className="fl">{l}</label><input className="fi" value={vf[k]} onChange={e=>setVf({...vf,[k]:e.target.value})} placeholder={l}/></div>)}<div className="btnrow"><button className="btnc" onClick={()=>setSV(false)}>Cancel</button><button className="btns" onClick={saveV}>Save</button></div></Modal>}
+  {sR&&<Modal title="Add report" onClose={()=>setSR(false)}><div className="ff"><label className="fl">Title</label><input className="fi" value={rf.title} onChange={e=>setRf({...rf,title:e.target.value})} placeholder="e.g. Blood Panel"/></div><div className="ff"><label className="fl">Status</label><select className="fsel" value={rf.st} onChange={e=>setRf({...rf,st:e.target.value})}><option value="ok">Normal</option><option value="warn">Review</option><option value="bad">Critical</option></select></div><div className="ff"><label className="fl">Findings</label><textarea className="fta" value={rf.body} onChange={e=>setRf({...rf,body:e.target.value})} placeholder="Describe findings…"/></div><div className="btnrow"><button className="btnc" onClick={()=>setSR(false)}>Cancel</button><button className="btns" onClick={saveR}>Save</button></div></Modal>}
+  {sN&&<Modal title="Add note" onClose={()=>setSN(false)}><div className="ff"><label className="fl">Type</label><select className="fsel" value={nf2.type} onChange={e=>setNf2({...nf2,type:e.target.value})}><option value="follow-up">Follow-up</option><option value="consultation">Consultation</option><option value="urgent">Urgent</option><option value="routine">Routine</option></select></div><div className="ff"><label className="fl">Note</label><textarea className="fta" value={nf2.body} onChange={e=>setNf2({...nf2,body:e.target.value})} placeholder="Write note…" style={{minHeight:90}}/></div><div className="btnrow"><button className="btnc" onClick={()=>setSN(false)}>Cancel</button><button className="btns" onClick={saveN}>Save</button></div></Modal>}
+  </div>);
+}
+
+/* ── DOCTOR: REPORTS, RX, APPTS, ALERTS, ACTIVITY, FOCUS ── */
+function DocReports({data}){const pts=USERS.filter(u=>u.role==="patient");const[f,setF]=useState("all");const all=pts.flatMap(p=>(data.reports[p.id]||[]).map(r=>({...r,pt:p})));const filt=f==="all"?all:all.filter(r=>r.st===f);return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>All reports</h2><div style={{display:"flex",gap:4}}>{["all","ok","warn","bad"].map(x=><button key={x} onClick={()=>setF(x)} style={{padding:"4px 9px",borderRadius:5,border:"1px solid",borderColor:f===x?"var(--tl-bd)":"var(--bd)",background:f===x?"var(--tl-bg)":"transparent",color:f===x?"var(--tl)":"var(--mu)",fontSize:11,cursor:"pointer",textTransform:"capitalize"}}>{x==="bad"?"Critical":x==="all"?"All":x}</button>)}</div></div>{filt.map(r=><div key={r.id} className="rc"><div className="rh"><div className="av" style={{background:r.pt.col+"22",color:r.pt.col,width:26,height:26,fontSize:9,borderRadius:6}}>{r.pt.av}</div><div style={{flex:1}}><div style={{display:"flex",alignItems:"center",gap:6}}><div className="rt">{r.title}</div>{stBadge(r.st)}</div><div className="rd">{r.pt.name} · {r.date}</div></div></div><div className="rb">{r.body}</div></div>)}{!filt.length&&<div className="empty">No reports match.</div>}</div>);}
+
+function DocRx({data,setData}){
+  const pts=USERS.filter(u=>u.role==="patient");
+  const[sh,setSh]=useState(false);const[pid,setPid]=useState(2);const[f,setF]=useState({drug:"",dose:"",freq:"Once daily",dur:"",inst:""});
+  const save=()=>{if(!f.drug)return;setData(d=>({...d,rx:{...d.rx,[pid]:[{id:Date.now(),...f,date:tStr()},...(d.rx[pid]||[])]},meds:{...d.meds,[pid]:[...(d.meds[pid]||[]),{id:Date.now()+1,name:f.drug,dose:f.dose,freq:"Morning",taken:false,note:f.inst}]}}));setSh(false);setF({drug:"",dose:"",freq:"Once daily",dur:"",inst:""});};
+  return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>Prescriptions</h2><button className="ghost" style={{width:"auto",marginTop:0}} onClick={()=>setSh(true)}><I n="plus"/>New</button></div>
+    {pts.map(p=>{const rxs=data.rx[p.id]||[];if(!rxs.length)return null;return(<div key={p.id} style={{marginBottom:14}}><div style={{display:"flex",alignItems:"center",gap:7,marginBottom:7}}><div className="av" style={{background:p.col+"22",color:p.col,width:24,height:24,fontSize:9}}>{p.av}</div><span style={{fontSize:12.5,fontWeight:500}}>{p.name}</span></div>{rxs.map(r=><div key={r.id} className="rxc"><div className="rxh"><div className="rxio"><I n="pill" s={11}/></div><div className="rxn">{r.drug}</div><span className="badge bpu">{r.dose}</span></div><div className="rxg"><div className="rxd">Frequency: <span>{r.freq}</span></div><div className="rxd">Duration: <span>{r.dur||"Ongoing"}</span></div><div className="rxd">Instructions: <span>{r.inst}</span></div><div className="rxd">Prescribed: <span>{r.date}</span></div></div></div>)}</div>);})}
+    {sh&&<Modal title="Write prescription" onClose={()=>setSh(false)}><div className="ff"><label className="fl">Patient</label><select className="fsel" value={pid} onChange={e=>setPid(+e.target.value)}>{pts.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div><div className="ff"><label className="fl">Drug name</label><input className="fi" value={f.drug} onChange={e=>setF({...f,drug:e.target.value})} placeholder="e.g. Amlodipine"/></div><div className="g2"><div className="ff"><label className="fl">Dose</label><input className="fi" value={f.dose} onChange={e=>setF({...f,dose:e.target.value})} placeholder="e.g. 5 mg"/></div><div className="ff"><label className="fl">Frequency</label><select className="fsel" value={f.freq} onChange={e=>setF({...f,freq:e.target.value})}><option>Once daily</option><option>Twice daily</option><option>As needed</option></select></div></div><div className="ff"><label className="fl">Duration</label><input className="fi" value={f.dur} onChange={e=>setF({...f,dur:e.target.value})} placeholder="e.g. 3 months"/></div><div className="ff"><label className="fl">Instructions</label><textarea className="fta" value={f.inst} onChange={e=>setF({...f,inst:e.target.value})} placeholder="e.g. After breakfast"/></div><div className="btnrow"><button className="btnc" onClick={()=>setSh(false)}>Cancel</button><button className="btns" onClick={save}>Issue</button></div></Modal>}
+  </div>);
+}
+
+function DocAppts({data,setData}){
+  const pts=USERS.filter(u=>u.role==="patient");
+  const[sh,setSh]=useState(false);const[f,setF]=useState({pid:"2",day:"",month:"Jun",title:"",time:"",type:"follow-up"});
+  const save=()=>{if(!f.title||!f.day)return;setData(d=>({...d,appts:{...d.appts,[+f.pid]:[...(d.appts[+f.pid]||[]),{id:Date.now(),date:f.day,month:f.month,title:f.title,doc:"Dr. Sharma",time:f.time||"10:00 AM",type:f.type}]}}));setSh(false);};
+  return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>Appointments</h2><button className="ghost" style={{width:"auto",marginTop:0}} onClick={()=>setSh(true)}><I n="plus"/>Schedule</button></div>
+    {pts.map(p=>{const ap=data.appts[p.id]||[];if(!ap.length)return null;return(<div key={p.id} style={{marginBottom:14}}><div style={{display:"flex",alignItems:"center",gap:7,marginBottom:7}}><div className="av" style={{background:p.col+"22",color:p.col,width:24,height:24,fontSize:9}}>{p.av}</div><span style={{fontSize:12.5,fontWeight:500}}>{p.name}</span></div>{ap.map(a=><div key={a.id} className="api"><div className="adb"><div className="add">{a.date}</div><div className="adm">{a.month}</div></div><div style={{flex:1}}><div style={{fontSize:12.5,fontWeight:500}}>{a.title}</div><div style={{fontSize:11,color:"var(--mu)",marginTop:1}}>{a.time} · {a.doc}</div></div><span className={"badge "+(a.type==="urgent"?"bbd":a.type==="follow-up"?"bbl":"btl")}>{a.type}</span></div>)}</div>);})}
+    {sh&&<Modal title="Schedule appointment" onClose={()=>setSh(false)}><div className="ff"><label className="fl">Patient</label><select className="fsel" value={f.pid} onChange={e=>setF({...f,pid:e.target.value})}>{pts.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div><div className="g2"><div className="ff"><label className="fl">Day</label><input className="fi" type="number" min="1" max="31" value={f.day} onChange={e=>setF({...f,day:e.target.value})} placeholder="e.g. 20"/></div><div className="ff"><label className="fl">Month</label><select className="fsel" value={f.month} onChange={e=>setF({...f,month:e.target.value})}>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map(m=><option key={m}>{m}</option>)}</select></div></div><div className="ff"><label className="fl">Title</label><input className="fi" value={f.title} onChange={e=>setF({...f,title:e.target.value})} placeholder="e.g. Follow-up"/></div><div className="ff"><label className="fl">Time</label><input className="fi" value={f.time} onChange={e=>setF({...f,time:e.target.value})} placeholder="e.g. 10:30 AM"/></div><div className="ff"><label className="fl">Type</label><select className="fsel" value={f.type} onChange={e=>setF({...f,type:e.target.value})}><option value="follow-up">Follow-up</option><option value="routine">Routine</option><option value="urgent">Urgent</option></select></div><div className="btnrow"><button className="btnc" onClick={()=>setSh(false)}>Cancel</button><button className="btns" onClick={save}>Schedule</button></div></Modal>}
+  </div>);
+}
+
+function DocAlerts({data}){return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>Alerts</h2></div>{data.alerts.map(a=><div key={a.id} className={"ai2 "+a.type}><div className="aic" style={{background:a.type==="crit"?"var(--rd-bg)":a.type==="wrn"?"var(--am-bg)":"var(--bl-bg)",color:a.type==="crit"?"var(--rd)":a.type==="wrn"?"var(--am)":"var(--bl)"}}><I n={a.type==="crit"?"tri":"bell"}/></div><div className="ab"><div className="at">{a.title}</div><div className="as2">{a.sub}</div><div className="atm">{a.time}</div></div>{a.type==="crit"&&<span className="badge bbd">Urgent</span>}{a.type==="wrn"&&<span className="badge bwn">Warning</span>}{a.type==="inf"&&<span className="badge bbl">Info</span>}</div>)}</div>);}
+
+function DocActivity({data}){const pts=USERS.filter(u=>u.role==="patient");const im={walk:"run",sleep:"moon",diet:"chart"};const cm={walk:"var(--tl)",sleep:"var(--bl)",diet:"var(--am)"};return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>Patient activity</h2></div>{pts.map(p=><div key={p.id} className="card" style={{marginBottom:9}}><div style={{display:"flex",alignItems:"center",gap:8,marginBottom:9}}><div className="av" style={{background:p.col+"22",color:p.col,width:26,height:26,fontSize:9}}>{p.av}</div><span style={{fontWeight:600,fontSize:12.5}}>{p.name}</span><span style={{fontSize:11,color:"var(--mu)"}}>· {p.cond}</span></div>{(data.activity[p.id]||[]).map(a=>{const pct=Math.min(100,Math.round(a.val/a.target*100));return(<div key={a.id} className="acti"><div className="aco" style={{background:cm[a.type]+"22",color:cm[a.type]}}><I n={im[a.type]||"chart"} s={13}/></div><div className="acb"><div className="acn">{a.name}</div><div className="acs">Target {a.target} {a.unit}</div><div className="pb"><div className="pf" style={{width:`${pct}%`,background:bc(pct)}}/></div></div><div><div className="acv" style={{fontSize:13}}>{a.val}<span style={{fontSize:10,color:"var(--mu)",fontWeight:400}}>{a.unit}</span></div><div className="acp" style={{color:bc(pct)}}>{pct}%</div></div></div>);})}{!(data.activity[p.id]||[]).length&&<div className="empty">No activity.</div>}</div>)}</div>);}
+
+function DocFocus({data,setData}){
+  const pts=USERS.filter(u=>u.role==="patient");const[sel,setSel]=useState(pts[0].id);const[sh,setSh]=useState(false);const[nf2,setNf2]=useState({body:"",type:"follow-up"});
+  const saveN=()=>{if(!nf2.body)return;setData(d=>({...d,notes:{...d.notes,[sel]:[{id:Date.now(),date:tStr(),...nf2},...(d.notes[sel]||[])]}}));setSh(false);setNf2({body:"",type:"follow-up"});};
+  return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>Focus & clinical notes</h2></div>
+    <div style={{display:"flex",gap:5,marginBottom:12,flexWrap:"wrap"}}>{pts.map(p=><button key={p.id} onClick={()=>setSel(p.id)} style={{padding:"4px 10px",borderRadius:6,border:"1px solid",borderColor:sel===p.id?"var(--tl-bd)":"var(--bd)",background:sel===p.id?"var(--tl-bg)":"transparent",color:sel===p.id?"var(--tl)":"var(--mu)",fontSize:11.5,fontWeight:500,cursor:"pointer",display:"flex",alignItems:"center",gap:5}}><div className="av" style={{background:p.col+"22",color:p.col,width:17,height:17,fontSize:8}}>{p.av}</div>{p.name.split(" ")[0]}</button>)}</div>
+    <div className="g2">
+      <FocusTab data={data} setData={setData} pid={sel}/>
+      <div><div className="sh"><h2>Clinical notes</h2><button className="ghost" style={{width:"auto",marginTop:0}} onClick={()=>setSh(true)}><I n="plus"/>Add</button></div>{(data.notes[sel]||[]).map(n=><div key={n.id} className="nc" style={{marginBottom:6}}><div className="nh"><span style={{fontSize:11,color:"var(--tl)",fontWeight:600}}>Dr. Sharma</span><span className="nd">· {n.date}</span><span className="badge bbl" style={{marginLeft:"auto",fontSize:9.5}}>{n.type}</span></div><div className="nb2">{n.body}</div></div>)}{!(data.notes[sel]||[]).length&&<div className="empty">No notes yet.</div>}</div>
+    </div>
+    {sh&&<Modal title="Add note" onClose={()=>setSh(false)}><div className="ff"><label className="fl">Type</label><select className="fsel" value={nf2.type} onChange={e=>setNf2({...nf2,type:e.target.value})}><option value="follow-up">Follow-up</option><option value="consultation">Consultation</option><option value="urgent">Urgent</option><option value="routine">Routine</option></select></div><div className="ff"><label className="fl">Note</label><textarea className="fta" value={nf2.body} onChange={e=>setNf2({...nf2,body:e.target.value})} placeholder="Write note…" style={{minHeight:90}}/></div><div className="btnrow"><button className="btnc" onClick={()=>setSh(false)}>Cancel</button><button className="btns" onClick={saveN}>Save</button></div></Modal>}
+  </div>);
+}
+
+/* ── PATIENT PAGES ── */
+function PatDash({user,data}){
+  const v=(data.vitals[user.id]||[])[0];const nm=(data.notes[user.id]||[])[0];const meds=data.meds[user.id]||[];const tk=meds.filter(m=>m.taken).length;const str=data.streaks[user.id]||{cur:0};const DAYS=["M","T","W","T","F","S","S"];
+  return(<div className="mw">
+    <div className="greet"><h1>{gw()}, {user.name.split(" ")[0]} 👋</h1><p><span className="ldot"/>Your health summary · {tStr()}</p></div>
+    {v&&<div className="g4" style={{marginBottom:12}}>{[{l:"Blood pressure",i:"heart",v:v.bp,u:"mmHg",w:bpS(v.bp)>140},{l:"Heart rate",i:"act",v:v.hr,u:"bpm",w:false},{l:"Blood sugar",i:"drop",v:v.sugar,u:"mg/dL",w:v.sugar>140},{l:"Meds today",i:"pill",v:`${tk}/${meds.length}`,u:"taken",w:tk<meds.length}].map((m,i)=><div key={i} className="stat"><div className="sl"><I n={m.i} s={10}/>{m.l}</div><div className="sv" style={{fontSize:19,color:m.w?"var(--rd)":"var(--tx)"}}>{m.v}<span style={{fontSize:11,fontWeight:400,color:"var(--mu)"}}> {m.u}</span></div><div className={"su2 "+(m.w?"bd2c":"ok")}>{m.w?"Needs attention":"Good"}</div></div>)}</div>}
+    <div className="streak"><div><div className="snum">{str.cur}</div></div><div style={{flex:1}}><div className="slbl">🔥 Day streak — keep going!</div><div className="sdots">{DAYS.map((d,i)=>{const done=i<str.cur;const isT=done&&i===str.cur-1;return <div key={i} className={"sd"+(isT?" t":done?" d":" m")}>{d}</div>})}</div></div></div>
+    {nm&&<div className="card" style={{marginBottom:11,borderColor:"var(--tl-bd)",background:"linear-gradient(135deg,rgba(20,184,166,.06),var(--sf))"}}><div className="sh"><h2>Message from your doctor</h2></div><div style={{display:"flex",gap:8,alignItems:"flex-start"}}><div className="av" style={{background:"var(--tl-bg)",color:"var(--tl)",width:27,height:27,fontSize:9,flexShrink:0}}>DS</div><div><div style={{fontSize:10.5,color:"var(--tl)",fontWeight:600,marginBottom:3}}>Dr. Sharma · {nm.date}</div><div style={{fontSize:12.5,color:"var(--mu)",lineHeight:1.6}}>{nm.body}</div></div></div></div>}
+    <div className="g2"><div><div className="sh"><h2>Focus from doctor</h2></div><div className="ftw">{(data.focus[user.id]||[]).map((f,i)=><span key={i} className={"ft "+fc(i)}>{f}</span>)}</div></div><div><div className="sh"><h2>BP trend</h2></div><BPChart vitals={data.vitals[user.id]}/></div></div>
+  </div>);
+}
+
+function PatMessages({user,data,setData}){const doc=USERS.find(u=>u.role==="doctor");return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>Chat with Dr. Sharma</h2></div><MsgPanel data={data} setData={setData} meRole="patient" pid={user.id} other={doc}/></div>);}
+
+function PatReports({user,data}){const rps=data.reports[user.id]||[];return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>My reports</h2></div>{rps.map(r=><div key={r.id} className="rc"><div className="rh"><div className="ri" style={{background:"var(--bl-bg)",color:"var(--bl)"}}><I n="file"/></div><div style={{flex:1}}><div style={{display:"flex",alignItems:"center",gap:6}}><div className="rt">{r.title}</div>{stBadge(r.st)}</div><div className="rd">By Dr. Sharma · {r.date}</div></div></div><div className="rb">{r.body}</div></div>)}{!rps.length&&<div className="empty">No reports yet. Your doctor will add them here.</div>}</div>);}
+
+function PatMeds({user,data,setData}){
+  const meds=data.meds[user.id]||[];const rx=data.rx[user.id]||[];
+  const toggle=id=>setData(d=>({...d,meds:{...d.meds,[user.id]:d.meds[user.id].map(m=>m.id===id?{...m,taken:!m.taken}:m)}}));
+  const tk=meds.filter(m=>m.taken).length;const grps={Morning:meds.filter(m=>m.freq==="Morning"),Evening:meds.filter(m=>m.freq==="Evening"),Night:meds.filter(m=>m.freq==="Night")};
+  return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>Medications</h2><span className={"badge "+(tk===meds.length?"bok":"bwn")}>{tk}/{meds.length} taken</span></div>
+    {Object.entries(grps).filter(([,g])=>g.length).map(([time,grp])=><div key={time} style={{marginBottom:12}}><div style={{fontSize:11.5,fontWeight:600,color:"var(--mu)",marginBottom:6,display:"flex",alignItems:"center",gap:4}}><I n={time==="Morning"?"up":time==="Evening"?"dn":"moon"} s={11}/>{time}</div>{grp.map(m=><div key={m.id} className={"mdi"+(m.taken?" tk":"")} onClick={()=>toggle(m.id)}><div className="mdio"><I n="pill" s={11}/></div><div style={{flex:1}}><div style={{fontSize:12.5,fontWeight:500}}>{m.name} {m.dose}</div><div style={{fontSize:10.5,color:"var(--mu)",marginTop:1}}>{m.note}</div></div>{m.taken?<span className="badge bok">Taken ✓</span>:<span className="badge bwn">Pending</span>}</div>)}</div>)}
+    {rx.length>0&&<><div className="div"/><div className="sh"><h2>My prescriptions</h2></div>{rx.map(r=><div key={r.id} className="rxc"><div className="rxh"><div className="rxio"><I n="pill" s={11}/></div><div className="rxn">{r.drug}</div><span className="badge bpu">{r.dose}</span></div><div className="rxg"><div className="rxd">Freq: <span>{r.freq}</span></div><div className="rxd">Duration: <span>{r.dur||"Ongoing"}</span></div><div className="rxd">Instructions: <span>{r.inst}</span></div><div className="rxd">Date: <span>{r.date}</span></div></div></div>)}</>}
+  </div>);
+}
+
+function PatSymptoms({user,data,setData}){
+  const[mood,setMood]=useState("");const[notes,setNotes]=useState("");const[energy,setEnergy]=useState(3);const syms=data.symptoms[user.id]||[];
+  const save=()=>{if(!mood)return;setData(d=>({...d,symptoms:{...d.symptoms,[user.id]:[{id:Date.now(),date:tShort(),mood,notes,energy},...(d.symptoms[user.id]||[])]}}));setMood("");setNotes("");setEnergy(3);};
+  const moods=[["😔","Low"],["😟","Unwell"],["😐","Okay"],["🙂","Good"],["😊","Great"]];
+  return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>Symptom log</h2></div>
+    <div className="card" style={{marginBottom:11}}><div className="sh" style={{marginBottom:9}}><h2>How are you feeling today?</h2></div>
+      <div className="mood">{moods.map(([m,l])=><div key={m} className={"moodb"+(mood===m?" sel":"")} onClick={()=>setMood(m)}><div>{m}</div><div className="ml3">{l}</div></div>)}</div>
+      <div className="ff"><label className="fl">Energy level: {energy}/5</label><input type="range" min="1" max="5" value={energy} onChange={e=>setEnergy(+e.target.value)} style={{width:"100%",margin:"5px 0",accentColor:"var(--tl)"}}/></div>
+      <div className="ff"><label className="fl">Notes (symptoms, pain, observations)</label><textarea className="fta" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="e.g. Mild headache, feeling tired…"/></div>
+      <button className="btns" style={{width:"auto",padding:"7px 16px",borderRadius:7}} onClick={save} disabled={!mood}>Log today</button>
+    </div>
+    {syms.map(s=><div key={s.id} className="nc" style={{marginBottom:6}}><div className="nh" style={{marginBottom:4}}><span style={{fontSize:17}}>{s.mood}</span><span style={{fontSize:12,color:"var(--mu)",fontWeight:500,marginLeft:4}}>{s.date}</span><span className="badge bbl" style={{marginLeft:"auto"}}>Energy {s.energy}/5</span></div>{s.notes&&<div className="nb2">{s.notes}</div>}</div>)}
+    {!syms.length&&<div className="empty">No entries yet. Log how you feel!</div>}
+  </div>);
+}
+
+function PatActivity({user,data,setData}){
+  const acts=data.activity[user.id]||[];const[sh,setSh]=useState(false);const[f,setF]=useState({type:"walk",val:""});
+  const im={walk:"run",sleep:"moon",diet:"chart"};const cm={walk:"var(--tl)",sleep:"var(--bl)",diet:"var(--am)"};
+  const log=()=>{if(!f.val)return;setData(d=>({...d,activity:{...d.activity,[user.id]:(d.activity[user.id]||[]).map(a=>a.type===f.type?{...a,val:+f.val}:a)}}));setSh(false);setF({type:"walk",val:""});};
+  return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>My activity</h2><button className="ghost" style={{width:"auto",marginTop:0}} onClick={()=>setSh(true)}><I n="plus"/>Log</button></div>
+    {acts.map(a=>{const pct=Math.min(100,Math.round(a.val/a.target*100));return(<div key={a.id} className="acti"><div className="aco" style={{background:cm[a.type]+"22",color:cm[a.type],width:34,height:34}}><I n={im[a.type]||"chart"} s={15}/></div><div className="acb"><div className="acn">{a.name}</div><div className="acs">Target {a.target} {a.unit} · Today {a.val} {a.unit}</div><div className="pb" style={{marginTop:5}}><div className="pf" style={{width:`${pct}%`,background:bc(pct)}}/></div></div><div><div className="acv" style={{fontSize:16}}>{a.val}</div><div className="acp" style={{color:bc(pct)}}>{pct}% goal</div></div></div>);})}
+    {sh&&<Modal title="Log activity" onClose={()=>setSh(false)}><div className="ff"><label className="fl">Type</label><select className="fsel" value={f.type} onChange={e=>setF({...f,type:e.target.value})}><option value="walk">Walking (steps)</option><option value="sleep">Sleep (hours)</option><option value="diet">Diet compliance (%)</option></select></div><div className="ff"><label className="fl">Value</label><input className="fi" type="number" value={f.val} onChange={e=>setF({...f,val:e.target.value})} placeholder="Enter value"/></div><div className="btnrow"><button className="btnc" onClick={()=>setSh(false)}>Cancel</button><button className="btns" onClick={log}>Save</button></div></Modal>}
+  </div>);
+}
+
+function PatAppts({user,data}){const ap=data.appts[user.id]||[];return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>My appointments</h2></div>{ap.length?ap.map(a=><div key={a.id} className="api"><div className="adb"><div className="add">{a.date}</div><div className="adm">{a.month}</div></div><div style={{flex:1}}><div style={{fontSize:12.5,fontWeight:500}}>{a.title}</div><div style={{fontSize:11,color:"var(--mu)",marginTop:1}}>{a.time} · {a.doc}</div></div><span className={"badge "+(a.type==="urgent"?"bbd":a.type==="follow-up"?"bbl":"btl")}>{a.type}</span></div>):<div className="empty">No appointments yet. Doctor will schedule them.</div>}</div>);}
+
+function PatPlan({user,data}){
+  const pts=data.focus[user.id]||[];const notes=data.notes[user.id]||[];const[chks,setChks]=useState({});
+  const tasks=["Log morning BP","Take all medications","Complete daily walk","Follow meal plan","Log evening BP","10 min relaxation","Get 7–8 hours sleep"];
+  return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>My health plan</h2></div>
+    <div className="g2">
+      <div>
+        <div className="sh" style={{marginBottom:7}}><h2>Focus from doctor</h2></div>
+        <div className="ftw" style={{marginBottom:12}}>{pts.map((f,i)=><span key={i} className={"ft "+fc(i)}>{f}</span>)}{!pts.length&&<span style={{fontSize:12,color:"var(--su)"}}>Not set yet</span>}</div>
+        <div className="sh" style={{marginBottom:7}}><h2>Daily checklist</h2><span style={{fontSize:11,color:"var(--mu)"}}>{Object.values(chks).filter(Boolean).length}/{tasks.length} done</span></div>
+        {tasks.map((t,i)=><div key={i} className={"chi"+(chks[i]?" done":"")} onClick={()=>setChks(c=>({...c,[i]:!c[i]}))}><div className="cb"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div className="ct">{t}</div></div>)}
+      </div>
+      <div>
+        <div className="sh" style={{marginBottom:7}}><h2>Doctor's notes for you</h2></div>
+        {notes.map(n=><div key={n.id} className="nc" style={{marginBottom:6}}><div className="nh"><span style={{fontSize:11,color:"var(--tl)",fontWeight:600}}>Dr. Sharma</span><span className="nd">· {n.date}</span></div><div className="nb2">{n.body}</div></div>)}
+        {!notes.length&&<div className="empty">No notes from your doctor yet.</div>}
+      </div>
+    </div>
+  </div>);
+}
+
+function PatAI({user,data}){
+  const[msgs,setMsgs]=useState([{r:"ai",t:"Hi! I'm your AI health assistant. Ask me anything about your health, medications, or reports. I'm here to help — but always consult your doctor for medical decisions. 😊"}]);
+  const[inp,setInp]=useState("");const[loading,setLoading]=useState(false);const ref=useRef(null);
+  const v=(data.vitals[user.id]||[])[0];
+  useEffect(()=>{if(ref.current)ref.current.scrollTop=ref.current.scrollHeight;},[msgs]);
+  const chips=["Is my BP dangerous?","What do my reports mean?","How to lower BP naturally?","What foods should I avoid?","Explain my medications","Prepare questions for doctor"];
+  const ask=async(q)=>{
+    const txt=q||inp.trim();if(!txt||loading)return;setInp("");
+    setMsgs(m=>[...m,{r:"user",t:txt}]);setLoading(true);
+    const sys=`You are a compassionate AI health assistant for ${user.name}, age ${user.age}, with ${user.cond}. Latest vitals: ${v?`BP ${v.bp}, HR ${v.hr} bpm, Sugar ${v.sugar} mg/dL`:"not available"}. Doctor's focus: ${(data.focus[user.id]||[]).join(", ")||"not set"}. Respond warmly in 2–4 sentences. Never give dosage advice. Always encourage consulting the doctor.`;
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:300,system:sys,messages:[{role:"user",content:txt}]})});
+      const d=await res.json();
+      setMsgs(m=>[...m,{r:"ai",t:d.content?.[0]?.text||"Sorry, couldn't process that."}]);
+    }catch{setMsgs(m=>[...m,{r:"ai",t:"Having trouble connecting. Please try again."}]);}
+    setLoading(false);
+  };
+  return(<div className="mw"><div className="sh"><h2 style={{fontSize:15}}>AI health assistant</h2><span className="badge btl">Powered by Claude</span></div>
+    <div className="aiw"><div className="aih"><div className="aid"/><div style={{flex:1}}><div style={{fontSize:12.5,fontWeight:500}}>Health Assistant</div><div style={{fontSize:10,color:"var(--su)"}}>Personalised · Not a replacement for your doctor</div></div></div>
+      <div className="ail" ref={ref}>{msgs.map((m,i)=><div key={i} className={"aib "+(m.r==="user"?"u":"a")}>{m.t}</div>)}{loading&&<div className="aib a" style={{color:"var(--su)"}}>Thinking…</div>}</div>
+      <div className="acs2">{chips.map(c=><button key={c} className="chip" onClick={()=>ask(c)}>{c}</button>)}</div>
+      <div className="mf"><input className="mi" value={inp} onChange={e=>setInp(e.target.value)} placeholder="Ask anything about your health…" onKeyDown={e=>e.key==="Enter"&&ask()} disabled={loading}/><button className="ms" onClick={()=>ask()} disabled={loading}>{loading?"…":"Ask"}</button></div>
+    </div>
+  </div>);
+}
+
+function PatSOS({user}){
+  const[state,setState]=useState("idle");
+  return(<div className="mw"><div className="sh"><h2 style={{fontSize:15,color:"var(--rd)"}}>🚨 Emergency SOS</h2></div>
+    <div style={{textAlign:"center",padding:"20px 0"}}>
+      {state==="idle"&&<><button className="sosb" onClick={()=>{setState("go");setTimeout(()=>setState("sent"),2000);}}><span style={{fontSize:28}}>🚨</span><span>SOS</span></button><p style={{fontSize:12.5,color:"var(--mu)",marginBottom:8}}>Tap for emergency help</p><p style={{fontSize:11.5,color:"var(--su)",maxWidth:280,margin:"0 auto",lineHeight:1.6}}>Notifies: <strong style={{color:"var(--tx)"}}>{user.emg}</strong><br/>and sends your medical summary to your doctor.</p></>}
+      {state==="go"&&<><button className="sosb go"><span style={{fontSize:28}}>🚨</span><span>Sending…</span></button><p style={{fontSize:12.5,color:"var(--am)"}}>Alerting emergency contact…</p></>}
+      {state==="sent"&&<><div style={{fontSize:48,marginBottom:10}}>✅</div><div style={{fontSize:16,fontWeight:700,color:"var(--gn)",marginBottom:6}}>Alert sent!</div><div style={{fontSize:12,color:"var(--mu)",marginBottom:12}}>Notified: {user.emg}<br/>Dr. Sharma has been alerted.</div><div style={{background:"var(--sf2)",border:"1px solid var(--bd)",borderRadius:9,padding:"10px 14px",maxWidth:290,margin:"0 auto 12px",textAlign:"left"}}><div style={{fontSize:9.5,color:"var(--su)",fontWeight:600,textTransform:"uppercase",letterSpacing:".06em",marginBottom:5}}>Medical summary sent</div><div style={{fontSize:11.5,color:"var(--mu)",lineHeight:1.7}}>Name: {user.name}<br/>Age: {user.age}<br/>Condition: {user.cond}<br/>Doctor: Dr. Kavya Sharma</div></div><button style={{padding:"7px 18px",borderRadius:7,border:"1px solid var(--bd)",background:"transparent",color:"var(--mu)",cursor:"pointer",fontSize:12}} onClick={()=>setState("idle")}>Reset</button></>}
+    </div>
+    <div className="div"/>
+    <p style={{fontSize:10.5,color:"var(--su)",textAlign:"center",lineHeight:1.8}}>⚠️ Demo feature. In production this sends real SMS alerts.<br/>Real emergency? Call <strong style={{color:"var(--rd)"}}>112</strong> immediately.</p>
+  </div>);
+}
+
+/* ── AUTH ── */
+function Auth({onLogin}){
+  const[role,setRole]=useState("doctor");const[email,setEmail]=useState("dr@meditrack.app");const[pass,setPass]=useState("doc123");const[err,setErr]=useState("");
+  const fill=(e,p,r)=>{setEmail(e);setPass(p);setRole(r);setErr("");};
+  const login=()=>{const u=USERS.find(u=>u.email===email&&u.pass===pass&&u.role===role);if(u)onLogin(u);else setErr("Wrong credentials. Use quick fill below.");};
+  return(<div className="authp"><div className="authg"/>
+    <div className="authc">
+      <div className="authl"><div className="authlm"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div className="authlt">Medi<b>Track</b></div><span className="mvp">MVP</span></div>
+      <div className="authh">Sign in</div><div className="auths">Select your role to continue</div>
+      <div className="rg">{["doctor","patient"].map(r=><div key={r} className={"ro"+(role===r?" sel":"")} onClick={()=>setRole(r)}>{r==="doctor"?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>}<div className="rot">{r==="doctor"?"Doctor":"Patient"}</div></div>)}</div>
+      <div className="af"><label>Email</label><input value={email} onChange={e=>setEmail(e.target.value)} type="email"/></div>
+      <div className="af"><label>Password</label><input value={pass} onChange={e=>setPass(e.target.value)} type="password" onKeyDown={e=>e.key==="Enter"&&login()}/></div>
+      {err&&<div className="aerr">{err}</div>}
+      <button className="abtn" onClick={login}>Sign in →</button>
+      <div className="dbox"><div className="dh">Quick demo access</div>{[["Dr. Kavya Sharma","dr@meditrack.app","doc123","doctor"],["Aryan Kulkarni","aryan@meditrack.app","pat123","patient"],["Priya Mehta","priya@meditrack.app","priya123","patient"],["Suresh Rao","suresh@meditrack.app","suresh123","patient"]].map(([n,e,p,r])=><div key={e} className="dr"><span>{n}</span><span className="df" onClick={()=>fill(e,p,r)}>Fill →</span></div>)}</div>
+    </div>
+  </div>);
+}
+
+/* ── SIDEBAR ── */
+function Sidebar({user,page,setPage,ac,onLogout}){
+  const dn=[{s:"Overview"},{k:"dashboard",i:"dash",l:"Dashboard"},{k:"patients",i:"users",l:"Patients"},{s:"Clinical"},{k:"reports",i:"file",l:"Reports"},{k:"rx",i:"rx",l:"Prescriptions"},{k:"appts",i:"cal",l:"Appointments"},{k:"focus",i:"target",l:"Focus & Notes"},{s:"Monitor"},{k:"alerts",i:"bell",l:"Alerts",b:ac},{k:"activity",i:"chart",l:"Activity"}];
+  const pn=[{s:"My health"},{k:"dashboard",i:"dash",l:"Overview"},{k:"messages",i:"msg",l:"Chat with Doctor"},{s:"Data"},{k:"reports",i:"file",l:"My Reports"},{k:"meds",i:"pill",l:"Medications"},{k:"symptoms",i:"smile",l:"Symptom log"},{k:"activity",i:"run",l:"Activity"},{s:"Care plan"},{k:"appts",i:"cal",l:"Appointments"},{k:"plan",i:"target",l:"My Plan"},{s:"Tools"},{k:"ai",i:"brain",l:"AI Assistant"},{k:"sos",i:"sos",l:"Emergency SOS"}];
+  const nav=user.role==="doctor"?dn:pn;
+  return(<div className="side">
+    <div className="side-top"><div className="logo"><div className="logo-m"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div className="logo-t">Medi<b>Track</b></div><span className="mvp">MVP</span></div></div>
+    <div className="side-nav">{nav.map((item,i)=>{if(item.s)return <div key={i} className="nl">{item.s}</div>;return(<div key={item.k} className={"ni"+(page===item.k?" on":"")} onClick={()=>setPage(item.k)}><I n={item.i} s={13}/>{item.l}{item.b>0&&<span className="nb">{item.b}</span>}</div>);})}</div>
+    <div className="side-foot"><div className="ur" onClick={onLogout}><div className="av" style={{background:user.col+"22",color:user.col,fontSize:10}}>{user.av}</div><div style={{flex:1,minWidth:0}}><div className="un">{user.name}</div><div className="uro">{user.role==="doctor"?user.spec:"Patient"} · Sign out</div></div><I n="out" s={12}/></div></div>
+  </div>);
+}
+
+/* ── APP ── */
+function App(){
+  const[user,setUser]=useState(null);const[page,setPage]=useState("dashboard");const[data,setData]=useState(D0);const[sp,setSP]=useState(2);
+  if(!user)return <Auth onLogin={u=>{setUser(u);setPage("dashboard");}}/>;
+  const ac=data.alerts.filter(a=>a.type==="crit").length;
+  const titles={dashboard:user.role==="doctor"?"Dashboard":"Overview",patients:"Patients",reports:"Reports",rx:"Prescriptions",appts:"Appointments",focus:"Focus & Notes",alerts:"Alerts",activity:user.role==="doctor"?"Activity overview":"My activity",messages:"Chat with Doctor",meds:"Medications",symptoms:"Symptom log",plan:"My health plan",ai:"AI assistant",sos:"Emergency SOS"};
+  const P={data,setData,user,setPage};
+  const render=()=>{
+    if(user.role==="doctor"){
+      if(page==="dashboard")return <DocDash data={data} setPage={setPage} setSP={setSP}/>;
+      if(page==="patients")return <DocPat data={data} setData={setData} sp={sp} setSP={setSP}/>;
+      if(page==="reports")return <DocReports data={data}/>;
+      if(page==="rx")return <DocRx data={data} setData={setData}/>;
+      if(page==="appts")return <DocAppts data={data} setData={setData}/>;
+      if(page==="focus")return <DocFocus data={data} setData={setData}/>;
+      if(page==="alerts")return <DocAlerts data={data}/>;
+      if(page==="activity")return <DocActivity data={data}/>;
+    }else{
+      if(page==="dashboard")return <PatDash user={user} data={data}/>;
+      if(page==="messages")return <PatMessages user={user} data={data} setData={setData}/>;
+      if(page==="reports")return <PatReports user={user} data={data}/>;
+      if(page==="meds")return <PatMeds user={user} data={data} setData={setData}/>;
+      if(page==="symptoms")return <PatSymptoms user={user} data={data} setData={setData}/>;
+      if(page==="activity")return <PatActivity user={user} data={data} setData={setData}/>;
+      if(page==="appts")return <PatAppts user={user} data={data}/>;
+      if(page==="plan")return <PatPlan user={user} data={data}/>;
+      if(page==="ai")return <PatAI user={user} data={data}/>;
+      if(page==="sos")return <PatSOS user={user}/>;
+    }
+    return <div className="mw"><div className="empty">Coming soon</div></div>;
+  };
+  return(<div className="shell">
+    <Sidebar user={user} page={page} setPage={setPage} ac={ac} onLogout={()=>{setUser(null);setPage("dashboard");}}/>
+    <div className="main">
+      <div className="topbar"><div className="ptitle">{titles[page]||"MediTrack"}</div>{user.role==="doctor"&&ac>0&&<div style={{display:"flex",alignItems:"center",gap:4,fontSize:11.5,color:"var(--rd)",background:"var(--rd-bg)",border:"1px solid var(--rd-bd)",borderRadius:5,padding:"3px 8px",cursor:"pointer"}} onClick={()=>setPage("alerts")}><I n="bell" s={11}/>{ac} critical</div>}<div className="av" style={{background:user.col+"22",color:user.col,fontSize:10}}>{user.av}</div></div>
+      <div className="scroll">{render()}</div>
+    </div>
+  </div>);
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
